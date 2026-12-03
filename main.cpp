@@ -1,13 +1,13 @@
-#include "/data/data/com.termux/files/home/raylib/src/raylib.h"
 #include <fstream>
 #include <iostream>
+#include <raylib.h>
 #include <string>
 #include <vector>
 
-float speed = 400.0f;
-float gravity = 900.0f;
-float jumpForce = -450.0f;
-float velocityY = 0.0f;
+float speed = 550.0f;
+float gravity = 1100.0f;
+float jumpForce = -520.0f;
+float velocityY = 100.0f;
 bool onGround = true;
 int pontos = 0;
 float x = 1280;
@@ -24,7 +24,7 @@ int main(int argc, char *argv[]) {
 
   InitWindow(1280, 720, "dinobosta");
   InitAudioDevice();
-  SetTraceLogLevel(LOG_NONE);
+  SetTraceLogLevel(LOG_WARNING);
   SetTargetFPS(60);
 
   std::ifstream arquivo(argv[1]);
@@ -34,11 +34,21 @@ int main(int argc, char *argv[]) {
   Sound som_silvio = LoadSound("assets/nao-consegue.mp3");
   Sound aiai = LoadSound("assets/aiai.mp3");
   Sound pulo = LoadSound("assets/pulo.mp3");
+  Sound musica_fundo = LoadSound("assets/zonin.mp3");
   Texture2D silvio = LoadTexture("assets/silvio.png");
+
+  SetSoundVolume(musica_fundo, 3.0f);
+  SetSoundVolume(pulo, 0.7f);
+  SetSoundVolume(som_silvio, 0.8f);
+  SetSoundVolume(aiai, 0.8f);
+  PlaySound(musica_fundo);
 
   if (!arquivo.is_open()) {
     UnloadSound(som_silvio);
     UnloadSound(aiai);
+    UnloadSound(pulo);
+    UnloadSound(musica_fundo);
+    UnloadTexture(silvio);
     CloseAudioDevice();
     CloseWindow();
     return 1;
@@ -56,6 +66,8 @@ int main(int argc, char *argv[]) {
   if (linhas.empty()) {
     UnloadSound(som_silvio);
     UnloadSound(aiai);
+    UnloadSound(pulo);
+    UnloadSound(musica_fundo);
     UnloadTexture(silvio);
     CloseAudioDevice();
     CloseWindow();
@@ -81,7 +93,7 @@ int main(int argc, char *argv[]) {
   float silvioRotacao = 0;
   float silvioVelocidadeY = 900;
   float silvioVelocidadeRotacao = 720;
-  float silvioVelocidadeX = 700;
+  float silvioVelocidadeX = 600;
 
   int proximo_silvio = 500;
 
@@ -94,12 +106,16 @@ int main(int argc, char *argv[]) {
                         (float)MeasureText(obstaculoTexto.c_str(), fontSize),
                         (float)fontSize};
 
-  float obstacleSpeed = 300.0f;
+  float obstacleSpeed = 250.0f;
   int tentativas = 0;
 
   Rectangle botao = {440, 380, 400, 80};
 
   while (!WindowShouldClose()) {
+    if (!IsSoundPlaying(musica_fundo)) {
+      PlaySound(musica_fundo);
+    }
+
     float dt = GetFrameTime();
 
     if (!morreu) {
@@ -144,7 +160,7 @@ int main(int argc, char *argv[]) {
 
         obstacle.width = MeasureText(obstaculoTexto.c_str(), fontSize);
         obstacle.height = fontSize;
-        obstacle.x = camera.target.x + 640 + GetRandomValue(100, 400);
+        obstacle.x = camera.target.x + 640 + GetRandomValue(150, 450);
         obstacle.y = 200 + dino.height - fontSize;
       }
 
@@ -166,7 +182,7 @@ int main(int argc, char *argv[]) {
     if (morreu) {
       ClearBackground(BLACK);
 
-      char *mensagem = "VOCE MORREU";
+      const char *mensagem = "VOCE MORREU";
       int largura = MeasureText(mensagem, 60);
 
       DrawText(mensagem, (1280 - largura) / 2, 230, 60, RED);
@@ -187,7 +203,7 @@ int main(int argc, char *argv[]) {
 
         if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
           morreu = false;
-          speed = 400.0f;
+          speed = 550.0f;
           pos = {100, 200};
           velocityY = 0;
           onGround = true;
@@ -285,7 +301,7 @@ int main(int argc, char *argv[]) {
 
       EndMode2D();
 
-      DrawText(TextFormat("pontos: %d", pontos), 20, 20, 30, BLACK);
+      DrawText(TextFormat("pontos: %d", pontos), 20, 20, 30, GREEN);
     }
 
     EndDrawing();
@@ -295,6 +311,8 @@ int main(int argc, char *argv[]) {
   UnloadTexture(silvio);
   UnloadSound(som_silvio);
   UnloadSound(aiai);
+  UnloadSound(pulo);
+  UnloadSound(musica_fundo);
   CloseAudioDevice();
   CloseWindow();
 
